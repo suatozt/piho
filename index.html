@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anasayfa - Haftanın Öğrencisi Sistemi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            /* Login sayfasıyla aynı arka plan */
+            background-image: linear-gradient(rgba(240, 242, 245, 0.85), rgba(240, 242, 245, 0.85)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .main-container {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 24px;
+            border-radius: 5px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 900px; /* Genişliği artırdık */
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .header-section {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .logo-img {
+            height: 70px;
+            width: auto;
+            margin-bottom: 0;
+        }
+        .school-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #333;
+            margin: 0;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+        
+        /* İçerik Düzeni (Yan Yana) */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-items: center;
+        }
+        @media (min-width: 768px) {
+            .content-wrapper {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .chart-container {
+                flex: 1;
+            }
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex: 1;
+            width: 100%;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+            text-align: left;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+        .menu-item svg {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        /* Menü Renkleri */
+        .bg-blue { background-color: #007bff; }
+        .bg-green { background-color: #28a745; }
+        .bg-purple { background-color: #6f42c1; }
+        .bg-orange { background-color: #fd7e14; }
+
+        /* Grafik Alanı */
+        .chart-container {
+            width: 100%;
+            background-color: #f8f9fa;
+            border-radius: 16px;
+            padding: 1rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 250px;
+            position: relative;
+        }
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+        
+        /* Yatay Grafik (Progress Bar) */
+        .progress-wrapper {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .progress-bg {
+            width: 100%;
+            height: 25px;
+            background-color: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Haber Bandı */
+        .ticker-wrapper {
+            width: 100%;
+            background-color: #ffffff;
+            color: #333;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            box-sizing: border-box;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            transition: background-color 0.5s ease;
+        }
+        .ticker-title {
+            font-size: 0.8rem;
+            color: #007bff;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+        .ticker-content {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #555;
+            min-height: 1.5em;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .ticker-badge {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .ticker-badge.highlight {
+            background-color: #ffc107;
+            color: #212529;
+            border: none;
+        }
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            .school-title {
+                font-size: 1rem;
+            }
+            .menu-item {
+                font-size: 0.95rem;
+                padding: 0.8rem 1rem;
+            }
+            .chart-title {
+                font-size: 0.9rem;
+            }
+            .ticker-content {
+                font-size: 0.95rem;
+            }
+            .ticker-title {
+                font-size: 0.7rem;
+            }
+        }
+        /* Yönetici Kilit Simgesi */
+        .admin-lock {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            color: #333;
+            opacity: 0.2; /* Varsayılan olarak silik */
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 1000;
+        }
+        .admin-lock:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        /* Yönetici Karşılama Kutusu */
+        .admin-welcome {
+            background-color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #dc3545;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .admin-welcome:hover {
+            background-color: #fff5f5;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .admin-panel-text {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #dc3545;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .admin-username-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #333;
+        }
+        .logout-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        /* Sadece Yöneticiler İçin Menü Öğeleri */
+        .admin-only-menu {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header-section">
+            <img src="logo.png" alt="Okul Logosu" class="logo-img">
+            <h1 class="school-title">PURSAKLAR İMAM HATİP ORTAOKULU</h1>
+        </div>
+        
+        <div class="content-wrapper">
+            <div class="menu-container">
+                <!-- Yönetici Bilgi Kutusu -->
+                <div id="adminWelcome" class="admin-welcome" onclick="logoutAdmin()" title="Çıkış yapmak için tıklayın">
+                    <div class="admin-panel-text">YÖNETİCİ PANELİ</div>
+                    <div class="admin-username-text">Hoş geldin, <span id="adminNameDisplay"></span></div>
+                    <div class="logout-text">Çıkış Yapmak İçin Tıklayın ➔</div>
+                </div>
+
+                <a href="student_entry.html" class="menu-item bg-blue">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                    Haftanın Öğrencisini Gir
+                </a>
+                
+                <a href="past_selections.html" class="menu-item bg-green admin-only-menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Geçmişte Seçilenler
+                </a>
+                
+                <a href="weekly_entries.html" class="menu-item bg-purple">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                    Bu Hafta Girilenler
+                </a>
+
+                <a href="teachers.html" class="menu-item bg-orange admin-only-menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    Sınıf Öğretmenleri
+                </a>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Bu Hafta Girilenler</div>
+                
+                <!-- Yatay Grafik -->
+                <div class="progress-wrapper">
+                    <div class="progress-info">
+                        <span>Giriş Yapılan: <strong id="enteredCount">0</strong></span>
+                        <span>Toplam: <strong>34</strong></span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" id="progressBar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                
+                <!-- Haber Bandı -->
+                <div class="ticker-wrapper">
+                    <div class="ticker-title">PERFORMANS PANOSU</div>
+                    <div class="ticker-content" id="tickerContent">Veriler yükleniyor...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yönetici Giriş Linki -->
+    <a href="admin_login.html" class="admin-lock" title="Yönetici Girişi">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+    </a>
+
+    <script>
+        // Google Apps Script URL'niz
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzEFoBjl-ARNusx4-LvMOSVjkewyN6zV2wyK4pUUr4Nm9tOlT2A4fC4TWojRbHR6F_Z/exec';
+
+        // Yönetici Durumunu Kontrol Et ve Göster
+        const isAdmin = localStorage.getItem('isAdmin');
+        const adminUser = localStorage.getItem('adminUser');
+        
+        if (isAdmin === 'true' && adminUser) {
+            document.getElementById('adminWelcome').style.display = 'block';
+            document.getElementById('adminNameDisplay').innerText = adminUser;
+            
+            // Yönetici menülerini görünür yap
+            document.querySelectorAll('.admin-only-menu').forEach(el => el.style.display = 'flex');
+        }
+
+        // Yönetici Çıkış Fonksiyonu
+        function logoutAdmin() {
+            if (confirm("Yönetici oturumunu kapatmak istiyor musunuz?")) {
+                localStorage.removeItem('isAdmin');
+                localStorage.removeItem('adminUser');
+                window.location.reload(); // Sayfayı yenile
+            }
+        }
+
+        // Haftayı Hesapla (student_entry.html ile aynı mantık)
+        function getCurrentWeekString() {
+            const now = new Date();
+            const currentDay = now.getDay(); 
+            const distanceToMonday = (currentDay + 6) % 7;
+            
+            const mondayDate = new Date(now);
+            mondayDate.setDate(now.getDate() - distanceToMonday);
+            
+            const fridayDate = new Date(mondayDate);
+            fridayDate.setDate(mondayDate.getDate() + 4);
+            
+            const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const format = (d) => `${d.getDate()} ${months[d.getMonth()]}`;
+            
+            return `${format(mondayDate)} - ${format(fridayDate)}`;
+        }
+
+        // Dashboard Verilerini Getir
+        function initDashboard() {
+            const currentWeek = getCurrentWeekString();
+            const params = new URLSearchParams();
+            params.append('action', 'get_dashboard_data');
+            params.append('hafta', currentWeek);
+
+            fetch(scriptURL, { method: 'POST', body: params })
+                .then(response => response.json())
+                .then(data => {
+                    // 1. Yatay Grafiği Güncelle
+                    const totalEntered = data.weeklyEntered;
+                    const totalClasses = 34; // Toplam şube sayısı (9+8+8+9)
+                    const percentage = Math.round((totalEntered / totalClasses) * 100);
+                    
+                    document.getElementById('enteredCount').innerText = totalEntered;
+                    const progressBar = document.getElementById('progressBar');
+                    progressBar.style.width = percentage + "%";
+                    progressBar.innerText = "%" + percentage;
+
+                    // 2. Haber Bandını Hazırla
+                    const messages = [];
+                    
+                    // Bu Hafta Hızlılar (İlk 5)
+                    if (data.thisWeekFastest && data.thisWeekFastest.length > 0) {
+                        const rankEmojis = ['🥇', '🥈', '🥉', '🚀', '⭐'];
+                        data.thisWeekFastest.forEach((name, index) => {
+                            const emoji = rankEmojis[index] || '⚡';
+                            messages.push({
+                                text: `${emoji} #${index + 1}: ${name}`,
+                                type: 'teacher'
+                            });
+                        });
+                    }
+                    
+                    // En Çok Seçilen Öğrenciler (Tüm Zamanlar)
+                    if (data.topStudents && data.topStudents.length > 0) {
+                        const rankEmojis = ['🥇', '🥈', '🥉', '🚀', '⭐'];
+                        data.topStudents.forEach((student, index) => {
+                            const emoji = rankEmojis[index] || '🌟';
+                            messages.push({
+                                text: `${emoji} #${index + 1}: ${student.name} <span class="ticker-badge">${student.class}</span> <span class="ticker-badge highlight">${student.count} Kez</span>`,
+                                type: 'student'
+                            });
+                        });
+                    }
+
+                    if (messages.length === 0) messages.push({ text: "⏳ Henüz veri girişi yapılmadı.", type: 'default' });
+
+                    // Haber Bandını Döndür
+                    let msgIndex = 0;
+                    const tickerEl = document.getElementById('tickerContent');
+                    const tickerWrapper = document.querySelector('.ticker-wrapper');
+                    const tickerTitle = document.querySelector('.ticker-title');
+                    
+                    // Renk Paletleri
+                    const teacherColors = ['#e3f2fd', '#bbdefb', '#e1f5fe']; // Mavi tonları
+                    const studentColors = ['#fff3e0', '#ffe0b2', '#fff8e1']; // Turuncu tonları
+                    const defaultColors = ['#f8f9fa', '#ffffff'];
+                    
+                    setInterval(() => {
+                        tickerEl.style.opacity = 0;
+                        setTimeout(() => {
+                            const item = messages[msgIndex];
+                            tickerEl.innerHTML = item.text;
+                            
+                            let colorList = defaultColors;
+                            let titleText = "PERFORMANS PANOSU";
+
+                            if (item.type === 'teacher') {
+                                colorList = teacherColors;
+                                titleText = "HAFTANIN EN HIZLI ÖĞRETMENLERİ";
+                            }
+                            if (item.type === 'student') {
+                                colorList = studentColors;
+                                titleText = "EN ÇOK SEÇİLEN ÖĞRENCİLER";
+                            }
+                            
+                            tickerTitle.innerText = titleText;
+
+                            const randomColor = colorList[Math.floor(Math.random() * colorList.length)];
+                            tickerWrapper.style.backgroundColor = randomColor;
+                            tickerEl.style.opacity = 1;
+                            msgIndex = (msgIndex + 1) % messages.length;
+                        }, 500);
+                    }, 3000);
+                    
+                    // İlk mesajı hemen göster
+                    if (messages.length > 0) {
+                        const item = messages[0];
+                        tickerEl.innerHTML = item.text;
+                        let firstColors = defaultColors;
+                        let titleText = "PERFORMANS PANOSU";
+
+                        if (item.type === 'teacher') {
+                            firstColors = teacherColors;
+                            titleText = "HAFTANIN EN HIZLI ÖĞRETMENLERİ";
+                        }
+                        if (item.type === 'student') {
+                            firstColors = studentColors;
+                            titleText = "EN ÇOK SEÇİLEN ÖĞRENCİLER";
+                        }
+                        
+                        tickerTitle.innerText = titleText;
+                        tickerWrapper.style.backgroundColor = firstColors[0];
+                        msgIndex = 1 % messages.length;
+                    }
+                })
+                .catch(err => {
+                    console.error("Grafik hatası:", err);
+                    document.getElementById('tickerContent').innerText = "Veri hatası!";
+                });
+        }
+
+        initDashboard();
+    </script>
+</body>
+</html>

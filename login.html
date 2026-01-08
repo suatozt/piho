@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Girişi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            background-image: linear-gradient(rgba(240, 242, 245, 0.85), rgba(240, 242, 245, 0.85)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-icon {
+            color: #007bff;
+            margin-bottom: 1rem;
+        }
+        .login-icon img {
+            height: 100px; /* Logonun yüksekliğini buradan ayarlayabilirsiniz */
+            width: auto;
+        }
+        .school-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin: 0 0 0.5rem 0;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+        .app-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6c757d;
+            margin: 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Padding'in genişliği etkilememesi için */
+            transition: border-color 0.3s;
+            background-color: #f8f9fa;
+        }
+        .form-group input:focus {
+            border-color: #007bff;
+            background-color: #fff;
+            outline: none;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 1rem;
+            }
+            .school-name {
+                font-size: 1rem;
+            }
+            .app-title {
+                font-size: 0.8rem;
+            }
+            .form-group input, .submit-btn {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-icon">
+                <!-- Logo dosya adınızı buraya yazın (örn: logo.png, logo.jpg) -->
+                <img src="logo.png" alt="Okul Logosu">
+            </div>
+            <h1 class="school-name">PURSAKLAR İMAM HATİP ORTAOKULU</h1>
+            <h2 class="app-title">HAFTANIN ÖĞRENCİSİ</h2>
+        </div>
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı</label>
+                <input type="text" id="username" name="username" placeholder="Kullanıcı adınızı giriniz" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Şifre</label>
+                <input type="password" id="password" name="password" placeholder="Şifrenizi giriniz" required>
+            </div>
+            <button type="submit" class="submit-btn">Giriş Yap</button>
+        </form>
+    </div>
+</body>
+</html>

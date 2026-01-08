@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sınıf Öğretmenleri - Haftanın Öğrencisi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            background-image: linear-gradient(rgba(240, 242, 245, 0.85), rgba(240, 242, 245, 0.85)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+        }
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header-section h2 {
+            color: #333;
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        /* Tablo Tasarımı */
+        .teachers-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        .teachers-table th, .teachers-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .teachers-table th {
+            background-color: #fd7e14;
+            color: white;
+            font-weight: 600;
+        }
+        .teachers-table tr:last-child td {
+            border-bottom: none;
+        }
+        .teachers-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .teachers-table tr:hover {
+            background-color: #fff3cd;
+        }
+        .class-badge {
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .back-btn {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            margin-top: 2rem;
+            box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .header-section h2 {
+                font-size: 1.3rem;
+            }
+            .teachers-table th, .teachers-table td {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+            .back-btn {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h2>Sınıf Öğretmenleri</h2>
+        </div>
+
+        <table class="teachers-table">
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Sınıf</th>
+                    <th>Sınıf Öğretmeni</th>
+                </tr>
+            </thead>
+            <tbody id="teachersList">
+                <tr><td colspan="2" style="text-align:center;">Yükleniyor...</td></tr>
+            </tbody>
+        </table>
+
+        <a href="index.html" class="back-btn">Ana Menüye Dön</a>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzEFoBjl-ARNusx4-LvMOSVjkewyN6zV2wyK4pUUr4Nm9tOlT2A4fC4TWojRbHR6F_Z/exec';
+
+        const params = new URLSearchParams();
+        params.append('action', 'get_teachers');
+
+        fetch(scriptURL, { method: 'POST', body: params })
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('teachersList');
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Kayıt bulunamadı.</td></tr>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><span class="class-badge">${item.sinif}</span></td>
+                        <td style="font-weight:500; color:#333;">${item.ogretmen}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('teachersList').innerHTML = '<tr><td colspan="2" style="text-align:center; color:red;">Veri yüklenirken hata oluştu.</td></tr>';
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geçmişte Seçilenler - Haftanın Öğrencisi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            background-image: linear-gradient(rgba(240, 242, 245, 0.85), rgba(240, 242, 245, 0.85)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+        }
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header-section h2 {
+            color: #333;
+            margin: 0;
+            font-weight: 700;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        /* Liste Tasarımı */
+        .student-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 1.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.2s;
+        }
+        .student-item:last-child {
+            border-bottom: none;
+        }
+        .student-item:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .student-item:hover {
+            background-color: #e2e6ea;
+        }
+        .student-name {
+            font-size: 1.05rem;
+            color: #333;
+        }
+        .student-name.selected {
+            color: #999; /* Seçilenler için silik renk */
+        }
+        .status-icon {
+            font-size: 1.2rem;
+            color: #28a745; /* Yeşil renk */
+            display: none; /* Varsayılan olarak gizli */
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-icon.visible {
+            display: flex;
+        }
+        .status-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .back-btn {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            margin-top: 2rem;
+            box-sizing: border-box;
+        }
+        .loading-text {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            display: none;
+        }
+        .week-badge {
+            background-color: #e7f1ff;
+            color: #007bff;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.63rem;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .header-section h2 {
+                font-size: 1.3rem;
+            }
+            .form-group select, .back-btn {
+                font-size: 0.9rem;
+            }
+            .student-name {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h2>Geçmiş Seçimler</h2>
+        </div>
+
+        <div class="form-group">
+            <select id="gradeSelect">
+                <option value="">SINIFI SEÇİNİZ</option>
+                <option value="5">5. Sınıf</option>
+                <option value="6">6. Sınıf</option>
+                <option value="7">7. Sınıf</option>
+                <option value="8">8. Sınıf</option>
+            </select>
+        </div>
+        <div class="form-group" id="sectionContainer" style="display:none;">
+            <select id="sinif">
+                <option value="">Şubeyi Seçiniz</option>
+            </select>
+        </div>
+
+        <div id="loading" class="loading-text">Yükleniyor...</div>
+        <ul class="student-list" id="studentList">
+            <!-- Öğrenci listesi buraya gelecek -->
+        </ul>
+
+        <a href="index.html" class="back-btn">Ana Menüye Dön</a>
+    </div>
+
+    <script>
+        // 3. Aşamada kopyaladığınız YENİ URL'yi buraya yapıştırın (student_entry.html ile aynı olmalı)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzEFoBjl-ARNusx4-LvMOSVjkewyN6zV2wyK4pUUr4Nm9tOlT2A4fC4TWojRbHR6F_Z/exec';
+
+        const gradeSelect = document.getElementById('gradeSelect');
+        const sectionContainer = document.getElementById('sectionContainer');
+        const sectionSelect = document.getElementById('sinif');
+        const studentList = document.getElementById('studentList');
+        const loadingDiv = document.getElementById('loading');
+
+        const sectionsData = {
+            '5': ['5A', '5B', '5C', '5D', '5E', '5F', '5G', '5H', '5İ'],
+            '6': ['6A', '6B', '6C', '6D', '6E', '6F', '6G', '6H'],
+            '7': ['7A', '7B', '7C', '7D', '7E', '7F', '7G', '7H'],
+            '8': ['8A', '8B', '8C', '8D', '8E', '8F', '8G', '8H', '8İ']
+        };
+
+        // Sınıf Seviyesi Seçildiğinde
+        gradeSelect.addEventListener('change', function() {
+            const grade = this.value;
+            sectionSelect.innerHTML = '<option value="">Şubeyi Seçiniz</option>';
+            studentList.innerHTML = ''; // Listeyi temizle
+            
+            if (grade && sectionsData[grade]) {
+                sectionContainer.style.display = 'block';
+                sectionsData[grade].forEach(sec => {
+                    const option = document.createElement('option');
+                    option.value = sec;
+                    option.textContent = sec;
+                    sectionSelect.appendChild(option);
+                });
+            } else {
+                sectionContainer.style.display = 'none';
+            }
+        });
+
+        // Şube Seçildiğinde Verileri Çek
+        sectionSelect.addEventListener('change', function() {
+            const selectedSection = this.value;
+            if (!selectedSection) return;
+
+            studentList.innerHTML = '';
+            loadingDiv.style.display = 'block';
+
+            const params = new URLSearchParams();
+            params.append('action', 'get_students');
+            params.append('sinif', selectedSection);
+
+            // Google Script'e istek atıyoruz (action: 'get_students')
+            fetch(scriptURL, {
+                method: 'POST',
+                body: params
+            })
+            .then(response => response.text())
+            .then(text => {
+                if (text.trim().startsWith("Hata:")) {
+                    throw new Error(text.trim());
+                }
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Sunucu Yanıtı:', text);
+                    throw new Error('Beklenmeyen yanıt: ' + text.substring(0, 50));
+                }
+            })
+            .then(data => {
+                loadingDiv.style.display = 'none';
+                
+                if (data.length === 0) {
+                    studentList.innerHTML = '<li style="text-align:center; padding:1rem;">Bu sınıfta kayıtlı öğrenci bulunamadı.</li>';
+                    return;
+                }
+
+                data.forEach(student => {
+                    const li = document.createElement('li');
+                    li.className = 'student-item';
+                    
+                    // Eğer öğrenci daha önce seçildiyse tik işaretini göster
+                    const checkIconClass = student.secildi ? 'status-icon visible' : 'status-icon';
+                    const nameClass = student.secildi ? 'student-name selected' : 'student-name';
+                    
+                    // Haftaları işle (Dizi veya tekil string gelebilir)
+                    let weeksHtml = '';
+                    if (student.haftalar && Array.isArray(student.haftalar)) {
+                        weeksHtml = student.haftalar.map(w => `<span class="week-badge">${w}</span>`).join('');
+                    } else if (student.hafta) {
+                        weeksHtml = `<span class="week-badge">${student.hafta}</span>`;
+                    }
+
+                    li.style.flexDirection = 'column';
+                    li.style.alignItems = 'stretch';
+
+                    li.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="${nameClass}">${student.ad}</span>
+                            <span class="${checkIconClass}">
+                                <span class="status-text">Seçildi</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                        </div>
+                        ${weeksHtml ? `<div style="margin-top:5px;">${weeksHtml}</div>` : ''}
+                    `;
+                    studentList.appendChild(li);
+                });
+            })
+            .catch(error => {
+                console.error('Hata:', error);
+                loadingDiv.innerText = error.message.startsWith('Hata:') ? error.message : 'Hata: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>
